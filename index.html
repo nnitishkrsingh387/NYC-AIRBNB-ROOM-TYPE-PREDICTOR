@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roomcast — NYC Listing Type Predictor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ambient skyline / scanline backdrop -->
+<div class="skyline" aria-hidden="true">
+  <svg class="skyline__svg" viewBox="0 0 1600 300" preserveAspectRatio="xMidYMax slice">
+    <g class="skyline__buildings" id="buildings"></g>
+  </svg>
+  <div class="scanline"></div>
+</div>
+
+<header class="topbar">
+  <div class="topbar__mark">
+    <span class="medallion">
+      <svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18"/><text x="20" y="25">NYC</text></svg>
+    </span>
+    <span class="topbar__word">ROOMCAST</span>
+  </div>
+  <div class="topbar__status" id="apiStatus">
+    <span class="dot dot--pending"></span> checking model service…
+  </div>
+</header>
+
+<main class="layout">
+
+  <section class="hero">
+    <p class="eyebrow">NYC AIRBNB &middot; ROOM TYPE PREDICTOR</p>
+    <h1 class="hero__title">Every listing has<br>a type. <span>Let's call it.</span></h1>
+    <p class="hero__sub">Feed in a listing's numbers — location, price, booking rules, host footprint — and the model reads back whether it's an entire place, a private room, or a shared one, with a confidence breakdown to back it up.</p>
+  </section>
+
+  <section class="board">
+
+    <form class="ticket ticket--form" id="predictForm" autocomplete="off">
+      <div class="ticket__row ticket__row--head">
+        <span class="ticket__label">Listing intake</span>
+        <span class="ticket__id">FORM&nbsp;01</span>
+      </div>
+
+      <div class="field-grid">
+
+        <div class="field">
+          <label for="neighbourhood_group">Borough</label>
+          <select id="neighbourhood_group" name="neighbourhood_group" required></select>
+        </div>
+
+        <div class="field">
+          <label for="neighbourhood">Neighbourhood</label>
+          <input list="neighbourhoodList" id="neighbourhood" name="neighbourhood" placeholder="Start typing…" required>
+          <datalist id="neighbourhoodList"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="latitude">Latitude</label>
+          <input type="number" step="0.000001" id="latitude" name="latitude" min="-90" max="90" value="40.7308" required>
+        </div>
+
+        <div class="field">
+          <label for="longitude">Longitude</label>
+          <input type="number" step="0.000001" id="longitude" name="longitude" min="-180" max="180" value="-73.9973" required>
+        </div>
+
+        <div class="field">
+          <label for="price">Price per night (USD)</label>
+          <input type="number" step="1" id="price" name="price" min="1" value="145" required>
+        </div>
+
+        <div class="field">
+          <label for="minimum_nights">Minimum nights</label>
+          <input type="number" step="1" id="minimum_nights" name="minimum_nights" min="1" max="365" value="3" required>
+        </div>
+
+        <div class="field">
+          <label for="number_of_reviews">Number of reviews</label>
+          <input type="number" step="1" id="number_of_reviews" name="number_of_reviews" min="0" value="24" required>
+        </div>
+
+        <div class="field">
+          <label for="reviews_per_month">Reviews per month</label>
+          <input type="number" step="0.01" id="reviews_per_month" name="reviews_per_month" min="0" value="1.10" required>
+        </div>
+
+        <div class="field">
+          <label for="calculated_host_listings_count">Host's total listings</label>
+          <input type="number" step="1" id="calculated_host_listings_count" name="calculated_host_listings_count" min="0" value="2" required>
+        </div>
+
+        <div class="field field--span">
+          <label for="availability_365">Days available this year <span class="field__value" id="availabilityOut">180</span></label>
+          <input type="range" id="availability_365" name="availability_365" min="0" max="365" value="180" required>
+        </div>
+
+      </div>
+
+      <button type="submit" class="submit" id="submitBtn">
+        <span class="submit__text">Predict Room Type</span>
+        <span class="submit__spinner" aria-hidden="true"></span>
+      </button>
+      <p class="ticket__error" id="formError"></p>
+    </form>
+
+    <div class="ticket ticket--result" id="resultTicket">
+      <div class="ticket__row ticket__row--head">
+        <span class="ticket__label">Prediction receipt</span>
+        <span class="ticket__id" id="resultId">— — —</span>
+      </div>
+
+      <div class="result__empty" id="resultEmpty">
+        <div class="pin"></div>
+        <p>Fill in the intake form and run a prediction. The receipt prints here.</p>
+      </div>
+
+      <div class="result__body" id="resultBody" hidden>
+        <p class="result__kicker">Predicted room type</p>
+        <h2 class="result__type" id="resultType">—</h2>
+
+        <div class="bars" id="bars"></div>
+
+        <div class="result__meta">
+          <div>
+            <span class="result__meta-label">Borough</span>
+            <span id="metaBorough">—</span>
+          </div>
+          <div>
+            <span class="result__meta-label">Neighbourhood</span>
+            <span id="metaNeighbourhood">—</span>
+          </div>
+          <div>
+            <span class="result__meta-label">Price / night</span>
+            <span id="metaPrice">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ticket__perf" aria-hidden="true"></div>
+    </div>
+
+  </section>
+
+  <footer class="footer">
+    <p>Predictions come from a locally hosted model — nothing here is booking advice. Point <code>script.js</code> at your FastAPI endpoint to go live.</p>
+  </footer>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
