@@ -3,7 +3,7 @@
    Point API_BASE_URL at your running FastAPI service.
    ============================================================ */
 
-const API_BASE_URL = "http://127.0.0.1:8000"; // <-- change if your API lives elsewhere
+const API_BASE_URL = "https://nyc-airbnb-room-type-predictor-3948.onrender.com"; // <-- change if your API lives elsewhere
 
 // Categories pulled directly from the trained pipeline's encoder,
 // so every option here is guaranteed to be something the model has seen.
